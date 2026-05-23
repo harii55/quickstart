@@ -40,7 +40,3 @@ workers:
         - PUT
         - DELETE
         - OPTIONS
-  - name: inference-worker
-    worker_path: /home/harinypatel/Projects/hiring/may-2026/devops/quickstart/workers/inference-worker
-  - name: caller-worker
-    worker_path: /home/harinypatel/Projects/hiring/may-2026/devops/quickstart/workers/caller-worker
