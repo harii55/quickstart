@@ -1,0 +1,32 @@
+#!/bin/bash
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+apt-get install -y nodejs git
+
+npm install -g tsx typescript
+
+# Fetch the Code
+git clone https://github.com/harii55/quickstart.git /opt/quickstart
+
+# Install local dependencies
+cd /opt/quickstart/workers/caller-worker
+npm install
+
+cat << 'INNER_EOF' > /etc/systemd/system/caller-worker.service
+[Unit]
+Description=iii TypeScript Caller Worker
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/quickstart/workers/caller-worker
+Environment="III_URL=ws://${engine_ip}:49134"
+ExecStart=/usr/bin/npm run dev
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+INNER_EOF
+
+systemctl daemon-reload
+systemctl enable --now caller-worker.service

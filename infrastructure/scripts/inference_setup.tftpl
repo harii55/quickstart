@@ -1,0 +1,32 @@
+#!/bin/bash
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y python3-pip python3-venv git
+
+# Fetch the Code
+git clone https://github.com/harii55/quickstart.git /opt/quickstart
+
+# Install Python dependencies
+cd /opt/quickstart/workers/inference-worker
+pip3 install -r requirements.txt
+
+cat << 'INNER_EOF' > /etc/systemd/system/inference-worker.service
+[Unit]
+Description=iii Python Inference Worker
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/quickstart/workers/inference-worker
+Environment="III_URL=ws://${engine_ip}:49134"
+Environment="HF_HOME=/opt/quickstart/model_cache"
+ExecStart=/usr/bin/python3 inference_worker.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+INNER_EOF
+
+systemctl daemon-reload
+systemctl enable --now inference-worker.service
